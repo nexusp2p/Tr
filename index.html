@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beacon Pro | Elite Security</title>
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <style>
+        :root { --p: #00f2ff; --a: #7000ff; --b: #080808; --c: #121212; }
+        body { background: var(--b); color: #fff; font-family: 'Segoe UI', sans-serif; margin: 0; }
+        nav { display: flex; justify-content: space-between; padding: 20px 6%; background: rgba(18,18,18,0.95); border-bottom: 1px solid #222; position: sticky; top: 0; z-index: 99; }
+        .logo { font-weight: 900; color: var(--p); letter-spacing: 1.5px; }
+        .container { max-width: 420px; margin: 40px auto; padding: 0 20px; }
+        .card { background: var(--c); border: 1px solid #222; padding: 35px; border-radius: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); position: relative; }
+        .input-box { position: relative; margin-bottom: 18px; }
+        input { width: 100%; padding: 15px; background: #000; border: 1px solid #333; color: #fff; border-radius: 12px; box-sizing: border-box; font-size: 1rem; }
+        input:focus { border-color: var(--p); outline: none; }
+        .eye { position: absolute; right: 15px; top: 15px; cursor: pointer; color: #555; }
+        button { width: 100%; padding: 16px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; transition: 0.3s; margin-top: 12px; font-size: 1rem; }
+        .btn-p { background: linear-gradient(135deg, var(--p), var(--a)); color: #000; }
+        .btn-s { background: transparent; color: var(--p); border: 1px solid var(--p); }
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; padding:40px 20px; box-sizing:border-box; }
+        .modal-body { background:var(--c); max-width:500px; margin:auto; padding:30px; border-radius:20px; border:1px solid #333; }
+        .hidden { display: none; }
+        .bal-badge { background: #000; border: 1.5px solid var(--p); padding: 6px 15px; border-radius: 30px; color: var(--p); font-size: 0.9rem; font-weight: bold; }
+        .foot { margin-top: 40px; display: flex; justify-content: center; gap: 20px; font-size: 0.8rem; color: #666; }
+        .foot span { cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">BEACON PRO</div>
+        <div id="navUI" class="hidden"><span class="bal-badge">₦<span id="txtBal">0</span></span></div>
+    </nav>
+
+    <div class="container">
+        <div id="v-login" class="card">
+            <h2 style="margin-top:0">Secure Sign In</h2>
+            <input type="email" id="lEmail" placeholder="Email Address">
+            <div class="input-box">
+                <input type="password" id="lPass" placeholder="Password">
+                <span class="eye" onclick="tog('lPass')">👁️</span>
+            </div>
+            <button class="btn-p" onclick="doLogin()">AUTHENTICATE</button>
+            <button class="btn-s" onclick="v('v-signup')">CREATE ACCOUNT</button>
+            <p style="text-align:center; font-size:0.8rem; color:#666; cursor:pointer" onclick="v('v-forgot')">Forgot Password?</p>
+        </div>
+
+        <div id="v-signup" class="card hidden">
+            <h2>Registration</h2>
+            <input type="email" id="sEmail" placeholder="Email Address">
+            <div class="input-box">
+                <input type="password" id="sPass" placeholder="Create Password">
+                <span class="eye" onclick="tog('sPass')">👁️</span>
+            </div>
+            <input type="text" id="sQ" placeholder="Security Question (e.g. Favorite Car?)">
+            <input type="text" id="sA" placeholder="Answer">
+            <button class="btn-p" onclick="doSignup()">INITIALIZE ACCOUNT</button>
+            <button class="btn-s" onclick="v('v-login')">BACK</button>
+        </div>
+
+        <div id="v-forgot" class="card hidden">
+            <h2>Access Recovery</h2>
+            <input type="email" id="fEmail" placeholder="Email">
+            <input type="text" id="fAns" placeholder="Your Answer">
+            <button class="btn-p" onclick="doRecover()">SHOW KEY</button>
+            <p id="fRes" style="color:var(--p); text-align:center; margin-top:15px; font-weight:bold"></p>
+            <button class="btn-s" onclick="v('v-login')">BACK</button>
+        </div>
+
+        <div id="v-dash" class="card hidden">
+            <h2>Account Dashboard</h2>
+            <button onclick="pay()" style="background:#fff; color:#000">FUND WALLET</button>
+            <hr style="border:0.5px solid #333; margin:25px 0;">
+            
+            <p style="font-size:0.8rem; color:#888">Tracing Fee: ₦<span id="txtSFee"></span></p>
+            <input type="text" id="tImei" placeholder="15-Digit IMEI">
+            <button class="btn-p" onclick="trace()">RUN LIVE TRACE</button>
+
+            <p style="font-size:0.8rem; color:#888; margin-top:20px">Reporting Fee: ₦<span id="txtRFee"></span></p>
+            <input type="text" id="rImei" placeholder="Stolen IMEI">
+            <input type="text" id="rModel" placeholder="Phone Model">
+            <button class="btn-p" style="background:red; color:white;" onclick="report()">REPORT AS STOLEN</button>
+        </div>
+
+        <div id="v-admin" class="card hidden">
+            <h2 style="color:var(--p)">SYSTEM COMMAND</h2>
+            <input type="number" id="admR" placeholder="New Report Fee">
+            <input type="number" id="admS" placeholder="New Search Fee">
+            <button class="btn-p" onclick="syncFees()">SYNC SYSTEM SETTINGS</button>
+            <button class="btn-s" onclick="location.reload()">LOGOUT</button>
+        </div>
+
+        <div class="foot">
+            <span onclick="m('m-about')">About</span>
+            <span onclick="m('m-tos')">Terms</span>
+            <span onclick="m('m-priv')">Privacy</span>
+        </div>
+    </div>
+
+    <div id="m-about" class="modal"><div class="modal-body"><h3>About Us</h3><p>Beacon Pro is a high-level forensic database for mobile devices. We combine FinTech with GPS telemetry to provide a secure environment for device recovery.</p><button class="btn-s" onclick="cm()">Close</button></div></div>
+    <div id="m-tos" class="modal"><div class="modal-body"><h3>Terms</h3><p>All wallet top-ups are non-refundable. Search fees are deducted regardless of whether the device is found or clean. Users agree to share GPS data for security purposes.</p><button class="btn-s" onclick="cm()">Close</button></div></div>
+    <div id="m-priv" class="modal"><div class="modal-body"><h3>Privacy</h3><p>We do not sell user data. Location data is only logged when a search matches a blacklisted IMEI. All traffic is SSL encrypted.</p><button class="btn-s" onclick="cm()">Close</button></div></div>
+
+    <script>
+        const API = "YOUR_SCRIPT_URL_HERE";
+        const PUB = "https://script.google.com/macros/s/AKfycbx2RUmTuFABck2CALXG7kt9NZSP2Uv65OAYZeUz4a0MQ7eG8dij01nRvYh8Q5Q6XC8/exec";
+        let user = null;
+
+        function v(id) { 
+            ['v-login','v-signup','v-forgot','v-dash','v-admin'].forEach(x=>document.getElementById(x).classList.add('hidden')); 
+            document.getElementById(id).classList.remove('hidden'); 
+        }
+        function tog(id) { const x=document.getElementById(id); x.type=x.type==="password"?"text":"password"; }
+        function m(id) { document.getElementById(id).style.display='block'; }
+        function cm() { document.querySelectorAll('.modal').forEach(x=>x.style.display='none'); }
+
+        async function doLogin() {
+            const email = document.getElementById('lEmail').value;
+            const pass = document.getElementById('lPass').value;
+            const r = await fetch(API, {method:'POST', body: JSON.stringify({action:"login", email, password:pass})});
+            const d = await r.json();
+            if(d.res==="OK") {
+                user = d.email;
+                d.role==="ADMIN" ? v('v-admin') : (v('v-dash'), load());
+            } else alert(d.res);
+        }
+
+        async function doSignup() {
+            const body = { action:"signup", email:document.getElementById('sEmail').value, password:document.getElementById('sPass').value, question:document.getElementById('sQ').value, answer:document.getElementById('sA').value };
+            const r = await fetch(API, {method:'POST', body: JSON.stringify(body)});
+            const d = await r.json();
+            alert(d.res); if(d.res==="Account Created Successfully") v('v-login');
+        }
+
+        async function load() {
+            const r = await fetch(`${API}?action=get_ui_data&email=${user}`);
+            const d = await r.json();
+            document.getElementById('navUI').classList.remove('hidden');
+            document.getElementById('txtBal').innerText = d.balance;
+            document.getElementById('txtSFee').innerText = d.sFee;
+            document.getElementById('txtRFee').innerText = d.rFee;
+        }
+
+        async function trace() {
+            const imei = document.getElementById('tImei').value;
+            navigator.geolocation.getCurrentPosition(async p => {
+                const r = await fetch(`${API}?action=search_device&email=${user}&imei=${imei}&lat=${p.coords.latitude}&lon=${p.coords.longitude}`);
+                const d = await r.json();
+                if(d.status==="LOW_BAL") alert("Low Balance!");
+                else alert(d.status==="STOLEN" ? "🚨 STOLEN: "+d.model : "Device Clean");
+                load();
+            });
+        }
+
+        async function report() {
+            const body = { action:"report_device", email:user, imei:document.getElementById('rImei').value, model:document.getElementById('rModel').value };
+            const r = await fetch(API, {method:'POST', body: JSON.stringify(body)});
+            const d = await r.json();
+            alert(d.res); load();
+        }
+
+        function pay() {
+            const amt = prompt("Amount (₦):", "2000");
+            if(!amt) return;
+            let h = PaystackPop.setup({
+                key: PUB, email: user, amount: amt*100,
+                callback: async (resp) => {
+                    const r = await fetch(API, {method:'POST', body: JSON.stringify({action:"verify_pay", email:user, ref:resp.reference})});
+                    const d = await r.json();
+                    alert(d.res); load();
+                }
+            });
+            h.openIframe();
+        }
+
+        async function doRecover() {
+            const r = await fetch(`${API}?action=recover&email=${document.getElementById('fEmail').value}&ans=${document.getElementById('fAns').value}`);
+            const d = await r.json();
+            document.getElementById('fRes').innerText = d.res==="OK" ? "PASSWORD: "+d.pass : d.res;
+        }
+
+        async function syncFees() {
+            const body = { action:"update_fees", report:document.getElementById('admR').value, search:document.getElementById('admS').value };
+            await fetch(API, {method:'POST', body: JSON.stringify(body)});
+            alert("Fees Updated.");
+        }
+    </script>
+</body>
+</html>
